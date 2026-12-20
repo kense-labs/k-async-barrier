@@ -1,6 +1,6 @@
 package {
     name = "async_barrier"
-    version = "0.2.0"
+    version = "0.2.1"
     license = "MIT"
     edition = "2026"
     description = "K0147 K 多方屏障 (基础库 / 并发调度)"
