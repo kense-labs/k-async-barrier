@@ -2,6 +2,11 @@
 
 All notable changes to `k-async-barrier` follow [SemVer 2.0.0](https://semver.org/) and the K ecosystem versioning policy.
 
+## [0.3.0] - 2026-12-21
+
+### Added
+- Added `waiting`, `remaining`, `generation`, `is_closed`, and `try_wait` to `async_barrier`.
+
 ## [0.2.2] - 2026-12-21
 
 ### Performance & Verification

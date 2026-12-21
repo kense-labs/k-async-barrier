@@ -1,15 +1,24 @@
-# 多方屏障接口草案
+# async_barrier API
 
-建议导入名为 `async_barrier`。以下为讨论用伪签名，未承诺 K ABI。
+Namespace: `async_barrier`
 
-```text
-rendezvous(input, options) -> Result
-barrier_diagnostic(error) -> Diagnostic
-```
+## Types
 
-| 契约 | 含义 |
-| --- | --- |
-| 输入 | 任务与调度事件，首个夹具使用「为多方屏障构造最小有效任务与调度事件，调用 rendezvous。对照组覆盖一个已完成任务和两个等待任务」 |
-| 成功 | 返回完成或取消结果，可按[验收用例](ACCEPTANCE.md)复核 |
-| 失败 | 保留错误分类和出错上下文。取消竞争后不得重复通知 |
-| 生命周期 | 调用方持有输入。跨调用保存的数据须显式复制或转移所有权 |
+- `struct Barrier` — Reusable multi-party generation barrier (up to 64 parties).
+- `struct Ticket` — Per-arrival completion ticket carrying a channel ID and generation number.
+
+## Functions
+
+- `barrier_diagnostic(rc: i64) -> const u8[:]` — Human-readable diagnostic for return codes (`0` ok, `1` invalid, `2` generation ended).
+- `gate(id: u64) -> channel::Channel<i64>` — Wrap a ticket channel ID as `channel::Channel<i64>`.
+- `waiting(b: Barrier&) -> i64` — Return the number of parties currently waiting in the active generation.
+- `remaining(b: Barrier&) -> i64` — Return the number of parties still needed to trip the current generation.
+- `generation(b: Barrier&) -> i64` — Return the current generation number.
+- `is_closed(b: Barrier&) -> bool` — Return `true` if the barrier has been shut down.
+- `complete(b: Barrier&, success: bool)` — Complete or abort the current generation and notify all waiting tickets.
+- `rendezvous(b: Barrier&, ticket: Ticket&) -> i64` — Register an arrival and trip the barrier when `count == parties`.
+- `cancel(b: Barrier&, ticket: Ticket) -> i64` — Cancel the current generation via an active ticket.
+- `try_wait(id: u64) -> i64, bool` — Non-blocking poll of a ticket's completion value.
+- `wait(id: u64) -> i64` (async) — Await the generation completion value (`+gen` on success, `-gen` on cancel/shutdown).
+- `release(ticket: Ticket&) -> bool` — Release a closed ticket's underlying channel.
+- `shutdown(b: Barrier&)` — Abort any pending generation and permanently close the barrier.
